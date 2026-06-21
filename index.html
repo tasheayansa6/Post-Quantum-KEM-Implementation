@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="liboqs — Open Quantum Safe C library. NIST-standardised post-quantum KEMs and digital signature schemes: ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205)." />
+  <title>liboqs — Open Quantum Safe C Library</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" aria-label="liboqs home">
+      <div class="logo-hex" aria-hidden="true">OQS</div>
+      <span>liboqs</span>
+      <span class="logo-tag">v0.12.0</span>
+    </a>
+    <ul class="nav-links" id="nav-links" role="list">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#algorithms">Algorithms</a></li>
+      <li><a href="#params">Parameters</a></li>
+      <li><a href="#api">API</a></li>
+      <li><a href="#quickstart">Build</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="https://github.com/open-quantum-safe/liboqs" target="_blank" rel="noopener" class="nav-cta">GitHub ↗</a></li>
+    </ul>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<header class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true"><canvas id="hero-canvas"></canvas></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Open Quantum Safe &nbsp;·&nbsp; PQCA / Linux Foundation &nbsp;·&nbsp; MIT License
+    </div>
+    <h1 class="hero-title">
+      Post-Quantum<br/>
+      <span class="hero-title-line2">Cryptography Library</span>
+    </h1>
+    <p class="hero-subtitle">
+      liboqs is a production-grade C library providing a unified API for NIST-standardised
+      post-quantum KEMs and digital signature schemes — ML-KEM (FIPS&nbsp;203), ML-DSA (FIPS&nbsp;204),
+      and SLH-DSA (FIPS&nbsp;205) — plus all major candidates from the ongoing NIST evaluation.
+    </p>
+    <div class="hero-actions">
+      <a href="#quickstart" class="btn btn-primary">Build the Library</a>
+      <a href="#api" class="btn btn-ghost">View C API</a>
+    </div>
+    <div class="hero-stats" role="list" aria-label="Library statistics">
+      <div class="stat" role="listitem"><span class="stat-value">41</span><span class="stat-label">KEM variants</span></div>
+      <div class="stat" role="listitem"><span class="stat-value">40+</span><span class="stat-label">Sig variants</span></div>
+      <div class="stat" role="listitem"><span class="stat-value">3</span><span class="stat-label">NIST standards</span></div>
+      <div class="stat" role="listitem"><span class="stat-value">FIPS</span><span class="stat-label">203 · 204 · 205</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ OVERVIEW ══ -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section-eyebrow reveal">About the Project</div>
+    <h2 class="section-title reveal">What is liboqs?</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">
+      liboqs is the core C library of the <a href="https://openquantumsafe.org" target="_blank" rel="noopener">Open Quantum Safe</a> project,
+      maintained by the <a href="https://pqca.org" target="_blank" rel="noopener">Post-Quantum Cryptography Alliance</a> under the Linux Foundation.
+      It underpins OQS integrations into OpenSSL&nbsp;3, TLS&nbsp;1.3, X.509, S/MIME, nginx, and curl.
+    </p>
+    <div class="cards">
+      <div class="card reveal reveal-delay-1">
+        <div class="card-icon">🔑</div>
+        <h3>Unified C API</h3>
+        <p>One consistent interface for all KEMs and signature schemes. Runtime algorithm selection via string identifiers (<code>OQS_KEM_new</code>); compile-time macros for zero-overhead stack allocation.</p>
+      </div>
+      <div class="card reveal reveal-delay-2">
+        <div class="card-icon">⚡</div>
+        <h3>Platform-Optimised</h3>
+        <p>Runtime CPU feature detection selects AVX2, BMI2, POPCNT or AArch64 NEON implementations automatically. Reference implementations available for every supported platform.</p>
+      </div>
+      <div class="card reveal reveal-delay-3">
+        <div class="card-icon">🛡️</div>
+        <h3>Side-Channel Aware</h3>
+        <p>Per-variant documentation states whether no-branching-on-secrets is claimed and whether it is Valgrind-verified. Secure memory zeroing via <code>OQS_MEM_cleanse</code> and <code>OQS_MEM_secure_free</code>.</p>
+      </div>
+      <div class="card reveal reveal-delay-4">
+        <div class="card-icon">🔗</div>
+        <h3>Ecosystem Ready</h3>
+        <p>Drop-in OpenSSL&nbsp;3 integration via <code>oqs-provider</code>. Language bindings for Python, Go, Rust, Java. Live demos for TLS&nbsp;1.3, Wireshark, and post-quantum X.509 certificates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ALGORITHMS ══ -->
+<section class="section section-alt" id="algorithms">
+  <div class="container">
+    <div class="section-eyebrow reveal">Algorithm Catalogue</div>
+    <h2 class="section-title reveal">Supported Algorithms</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">All NIST PQC finalists, Round-2 candidates, and ISO-track schemes. Colour-coded by standardisation status.</p>
+
+    <div class="tab-bar reveal" role="tablist" aria-label="Algorithm categories">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-target="tab-kem">Key Encapsulation (KEM)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="tab-sig">Signature Schemes</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="tab-stfl">Stateful Signatures</button>
+    </div>
+
+    <div class="tab-panel active reveal" id="tab-kem" role="tabpanel">
+      <div class="table-wrap">
+        <table class="alg-table" aria-label="Key encapsulation mechanisms">
+          <thead><tr><th>Family</th><th>Variants</th><th>NIST Status</th><th>Security Model</th><th>Hardness Assumption</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ML-KEM</strong></td><td><code>512</code> <code>768</code> <code>1024</code></td><td><span class="badge badge-std">● FIPS 203</span></td><td>IND-CCA2</td><td>Module LWE+R (Kyber)</td></tr>
+            <tr><td><strong>Kyber</strong></td><td><code>512</code> <code>768</code> <code>1024</code></td><td><span class="badge badge-legacy">◎ Basis for ML-KEM</span></td><td>IND-CCA2</td><td>Module LWE+R</td></tr>
+            <tr><td><strong>HQC</strong></td><td><code>128</code> <code>192</code> <code>256</code></td><td><span class="badge badge-pending">↑ NIST 4th Round</span></td><td>IND-CCA2</td><td>Quasi-cyclic codes</td></tr>
+            <tr><td><strong>BIKE</strong></td><td><code>L1</code> <code>L3</code> <code>L5</code></td><td><span class="badge badge-exp">○ Not selected</span></td><td>IND-CCA2</td><td>QC-MDPC codes</td></tr>
+            <tr><td><strong>Classic McEliece</strong></td><td>10 variants (348864 – 8192128)</td><td><span class="badge badge-pending">↑ ISO track</span></td><td>IND-CCA2</td><td>Binary Goppa codes</td></tr>
+            <tr><td><strong>FrodoKEM</strong></td><td><code>640</code> <code>976</code> <code>1344</code> × AES/SHAKE</td><td><span class="badge badge-pending">↑ ISO track</span></td><td>IND-CCA2</td><td>Plain LWE (conservative)</td></tr>
+            <tr><td><strong>NTRU</strong></td><td>HPS-2048-509/677/821, HRSS-701/1373</td><td><span class="badge badge-exp">○ Not selected</span></td><td>OW-CPA</td><td>NTRU lattice</td></tr>
+            <tr><td><strong>NTRU-Prime</strong></td><td>sntrup761</td><td><span class="badge badge-exp">○ Interop only</span></td><td>OW-CPA</td><td>NTRU lattice (streamlined)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-sig" role="tabpanel">
+      <div class="table-wrap">
+        <table class="alg-table" aria-label="Digital signature schemes">
+          <thead><tr><th>Family</th><th>Variants</th><th>NIST Status</th><th>Security Model</th><th>Hardness Assumption</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ML-DSA</strong></td><td><code>44</code> <code>65</code> <code>87</code></td><td><span class="badge badge-std">● FIPS 204</span></td><td>SUF-CMA</td><td>Module LWE (Dilithium)</td></tr>
+            <tr><td><strong>SLH-DSA</strong></td><td>12 variants (s/f × 128/192/256 × shake/sha2)</td><td><span class="badge badge-std">● FIPS 205</span></td><td>SUF-CMA</td><td>Hash functions (SPHINCS+)</td></tr>
+            <tr><td><strong>Falcon</strong></td><td><code>512</code> <code>1024</code> <code>padded-512</code> <code>padded-1024</code></td><td><span class="badge badge-pending">↑ Selected for std</span></td><td>EUF-CMA</td><td>NTRU lattice (GPV/FALCON)</td></tr>
+            <tr><td><strong>MAYO</strong></td><td><code>1</code> <code>2</code> <code>3</code> <code>5</code></td><td><span class="badge badge-pending">↑ NIST Round 2</span></td><td>EUF-CMA</td><td>Multivariate quadratic (UOV)</td></tr>
+            <tr><td><strong>CROSS</strong></td><td>9 variants (RSDP / RSDPg × 128/192/256 × balanced/fast/small)</td><td><span class="badge badge-pending">↑ NIST Round 2</span></td><td>EUF-CMA</td><td>Restricted Syndrome Decoding</td></tr>
+            <tr><td><strong>UOV</strong></td><td>3 variants (Ip/Is/III)</td><td><span class="badge badge-pending">↑ NIST Round 2</span></td><td>EUF-CMA</td><td>Unbalanced Oil and Vinegar</td></tr>
+            <tr><td><strong>SNOVA</strong></td><td>Multiple parameter sets</td><td><span class="badge badge-pending">↑ NIST Round 2</span></td><td>EUF-CMA</td><td>Structured multivariate</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-stfl" role="tabpanel">
+      <div class="table-wrap">
+        <table class="alg-table" aria-label="Stateful signature schemes">
+          <thead><tr><th>Family</th><th>Standard</th><th>Assumption</th><th>Key Notes</th></tr></thead>
+          <tbody>
+            <tr><td><strong>XMSS / XMSS-MT</strong></td><td><span class="badge badge-std">● RFC 8391 · SP 800-208</span></td><td>Hash functions</td><td>Signature count bounded by tree height. Multi-tree via XMSS-MT.</td></tr>
+            <tr><td><strong>LMS / HSS</strong></td><td><span class="badge badge-std">● RFC 8554 · SP 800-208</span></td><td>Hash functions</td><td>Leighton-Micali; hardware-friendly; multi-tree via HSS.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note"><span class="note-icon">⚠</span><span>Stateful schemes require strict state management. Re-using a one-time signing key completely breaks unforgeability. See <code>sig_stfl.h</code> and the OQS stateful API documentation.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PARAMETERS ══ -->
+<section class="section" id="params">
+  <div class="container">
+    <div class="section-eyebrow reveal">Concrete Sizes</div>
+    <h2 class="section-title reveal">Parameter Sets</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">Exact public key, secret key, ciphertext/signature byte sizes for the NIST-standardised primitives.</p>
+    <div class="param-grid">
+      <div class="param-card reveal reveal-delay-1">
+        <div class="param-card-header">
+          <h3>ML-KEM</h3><span class="fips-tag">FIPS 203</span>
+        </div>
+        <div class="table-wrap">
+          <table class="param-table" aria-label="ML-KEM parameter sets">
+            <thead><tr><th>Variant</th><th>NIST Level</th><th>pk (B)</th><th>sk (B)</th><th>ct (B)</th><th>ss (B)</th></tr></thead>
+            <tbody>
+              <tr><td>ML-KEM-512</td><td>1</td><td>800</td><td>1 632</td><td>768</td><td>32</td></tr>
+              <tr><td>ML-KEM-768</td><td>3</td><td>1 184</td><td>2 400</td><td>1 088</td><td>32</td></tr>
+              <tr><td>ML-KEM-1024</td><td>5</td><td>1 568</td><td>3 168</td><td>1 568</td><td>32</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="param-card reveal reveal-delay-2">
+        <div class="param-card-header">
+          <h3>ML-DSA</h3><span class="fips-tag">FIPS 204</span>
+        </div>
+        <div class="table-wrap">
+          <table class="param-table" aria-label="ML-DSA parameter sets">
+            <thead><tr><th>Variant</th><th>NIST Level</th><th>pk (B)</th><th>sk (B)</th><th>sig (B)</th></tr></thead>
+            <tbody>
+              <tr><td>ML-DSA-44</td><td>2</td><td>1 312</td><td>2 560</td><td>2 420</td></tr>
+              <tr><td>ML-DSA-65</td><td>3</td><td>1 952</td><td>4 032</td><td>3 309</td></tr>
+              <tr><td>ML-DSA-87</td><td>5</td><td>2 592</td><td>4 896</td><td>4 627</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="param-card reveal reveal-delay-3">
+        <div class="param-card-header">
+          <h3>Falcon</h3><span class="fips-tag" style="background:rgba(251,191,36,.12);color:var(--yellow);border-color:rgba(251,191,36,.3)">Selected</span>
+        </div>
+        <div class="table-wrap">
+          <table class="param-table" aria-label="Falcon parameter sets">
+            <thead><tr><th>Variant</th><th>NIST Level</th><th>pk (B)</th><th>sk (B)</th><th>sig (B)</th></tr></thead>
+            <tbody>
+              <tr><td>Falcon-512</td><td>1</td><td>897</td><td>1 281</td><td>752</td></tr>
+              <tr><td>Falcon-1024</td><td>5</td><td>1 793</td><td>2 305</td><td>1 462</td></tr>
+              <tr><td>Falcon-padded-512</td><td>1</td><td>897</td><td>1 281</td><td>666</td></tr>
+              <tr><td>Falcon-padded-1024</td><td>5</td><td>1 793</td><td>2 305</td><td>1 280</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="param-card reveal reveal-delay-4">
+        <div class="param-card-header">
+          <h3>SLH-DSA (sample)</h3><span class="fips-tag">FIPS 205</span>
+        </div>
+        <div class="table-wrap">
+          <table class="param-table" aria-label="SLH-DSA sample parameter sets">
+            <thead><tr><th>Variant</th><th>NIST Level</th><th>pk (B)</th><th>sk (B)</th><th>sig (B)</th></tr></thead>
+            <tbody>
+              <tr><td>slh-dsa-shake-128s</td><td>1</td><td>32</td><td>64</td><td>7 856</td></tr>
+              <tr><td>slh-dsa-shake-128f</td><td>1</td><td>32</td><td>64</td><td>17 088</td></tr>
+              <tr><td>slh-dsa-shake-256s</td><td>5</td><td>64</td><td>128</td><td>29 792</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ API ══ -->
+<section class="section section-dark" id="api">
+  <div class="container">
+    <div class="section-eyebrow reveal">Developer Reference</div>
+    <h2 class="section-title reveal">C API</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">Single include: <code>#include &lt;oqs/oqs.h&gt;</code>. Two patterns: compile-time macros for stack allocation, or runtime object model for algorithm agility.</p>
+
+    <div class="tab-bar reveal" role="tablist" aria-label="API code examples">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-target="api-kem">KEM — ML-KEM-768</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="api-sig">Signature — ML-DSA-65</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="api-stack">Stack Pattern</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-target="api-structs">Structures</button>
+    </div>
+
+    <div class="tab-panel active reveal" id="api-kem" role="tabpanel">
+      <div class="code-wrap">
+        <button class="code-copy" aria-label="Copy code">copy</button>
+        <pre class="code-block" tabindex="0"><code><span class="c-comment">/* KEM session — runtime algorithm selection (heap pattern)
+   Both encapsulator and decapsulator sides shown.            */</span>
+<span class="c-pp">#include</span> <span class="c-str">&lt;oqs/oqs.h&gt;</span>
+
+<span class="c-fn">OQS_init</span>();
+
+<span class="c-type">OQS_KEM</span> *kem = <span class="c-fn">OQS_KEM_new</span>(<span class="c-const">OQS_KEM_alg_ml_kem_768</span>);
+<span class="c-kw">if</span> (kem == <span class="c-const">NULL</span>) { <span class="c-comment">/* algorithm disabled at compile-time */</span> <span class="c-kw">return</span> <span class="c-const">OQS_ERROR</span>; }
+
+<span class="c-type">uint8_t</span> *pk   = <span class="c-fn">OQS_MEM_malloc</span>(kem-&gt;length_public_key);
+<span class="c-type">uint8_t</span> *sk   = <span class="c-fn">OQS_MEM_malloc</span>(kem-&gt;length_secret_key);
+<span class="c-type">uint8_t</span> *ct   = <span class="c-fn">OQS_MEM_malloc</span>(kem-&gt;length_ciphertext);
+<span class="c-type">uint8_t</span> *ss_e = <span class="c-fn">OQS_MEM_malloc</span>(kem-&gt;length_shared_secret);
+<span class="c-type">uint8_t</span> *ss_d = <span class="c-fn">OQS_MEM_malloc</span>(kem-&gt;length_shared_secret);
+
+<span class="c-comment">/* ── Decapsulator: generate keypair ── */</span>
+<span class="c-type">OQS_STATUS</span> rc = <span class="c-fn">OQS_KEM_keypair</span>(kem, pk, sk);
+<span class="c-kw">if</span> (rc != <span class="c-const">OQS_SUCCESS</span>) { <span class="c-comment">/* handle error */</span> }
+
+<span class="c-comment">/* ── Encapsulator: produce ciphertext + shared secret ── */</span>
+rc = <span class="c-fn">OQS_KEM_encaps</span>(kem, ct, ss_e, pk);
+
+<span class="c-comment">/* ── Decapsulator: recover shared secret ── */</span>
+rc = <span class="c-fn">OQS_KEM_decaps</span>(kem, ss_d, ct, sk);
+
+<span class="c-comment">/* ss_e == ss_d  iff  no tampering occurred */</span>
+
+<span class="c-comment">/* ── Secure cleanup — never skip ── */</span>
+<span class="c-fn">OQS_MEM_secure_free</span>(sk,   kem-&gt;length_secret_key);
+<span class="c-fn">OQS_MEM_secure_free</span>(ss_e, kem-&gt;length_shared_secret);
+<span class="c-fn">OQS_MEM_secure_free</span>(ss_d, kem-&gt;length_shared_secret);
+<span class="c-fn">OQS_MEM_insecure_free</span>(pk);
+<span class="c-fn">OQS_MEM_insecure_free</span>(ct);
+<span class="c-fn">OQS_KEM_free</span>(kem);
+<span class="c-fn">OQS_destroy</span>();</code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="api-sig" role="tabpanel">
+      <div class="code-wrap">
+        <button class="code-copy" aria-label="Copy code">copy</button>
+        <pre class="code-block" tabindex="0"><code><span class="c-comment">/* Digital signature — heap pattern using OQS_SIG object */</span>
+<span class="c-pp">#include</span> <span class="c-str">&lt;oqs/oqs.h&gt;</span>
+
+<span class="c-fn">OQS_init</span>();
+
+<span class="c-type">OQS_SIG</span> *sig = <span class="c-fn">OQS_SIG_new</span>(<span class="c-const">OQS_SIG_alg_ml_dsa_65</span>);
+<span class="c-kw">if</span> (sig == <span class="c-const">NULL</span>) { <span class="c-comment">/* disabled at compile-time */</span> <span class="c-kw">return</span> <span class="c-const">OQS_ERROR</span>; }
+
+<span class="c-type">uint8_t</span> *pk        = <span class="c-fn">OQS_MEM_malloc</span>(sig-&gt;length_public_key);
+<span class="c-type">uint8_t</span> *sk        = <span class="c-fn">OQS_MEM_malloc</span>(sig-&gt;length_secret_key);
+<span class="c-type">uint8_t</span>  message[50];
+<span class="c-type">uint8_t</span> *signature = <span class="c-fn">OQS_MEM_malloc</span>(sig-&gt;length_signature);
+<span class="c-type">size_t</span>   sig_len;
+
+<span class="c-fn">OQS_randombytes</span>(message, <span class="c-kw">sizeof</span>(message));
+
+<span class="c-comment">/* ── Signer: keygen + sign ── */</span>
+<span class="c-type">OQS_STATUS</span> rc = <span class="c-fn">OQS_SIG_keypair</span>(sig, pk, sk);
+rc = <span class="c-fn">OQS_SIG_sign</span>(sig, signature, &amp;sig_len, message, <span class="c-kw">sizeof</span>(message), sk);
+
+<span class="c-comment">/* ── Verifier: verify signature ── */</span>
+rc = <span class="c-fn">OQS_SIG_verify</span>(sig, message, <span class="c-kw">sizeof</span>(message),
+                    signature, sig_len, pk);
+<span class="c-kw">if</span> (rc != <span class="c-const">OQS_SUCCESS</span>) {
+    <span class="c-fn">fprintf</span>(stderr, <span class="c-str">"Signature verification FAILED\n"</span>);
+}
+
+<span class="c-comment">/* ── Cleanup ── */</span>
+<span class="c-fn">OQS_MEM_secure_free</span>(sk, sig-&gt;length_secret_key);
+<span class="c-fn">OQS_MEM_insecure_free</span>(pk);
+<span class="c-fn">OQS_MEM_insecure_free</span>(signature);
+<span class="c-fn">OQS_SIG_free</span>(sig);
+<span class="c-fn">OQS_destroy</span>();</code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="api-stack" role="tabpanel">
+      <div class="code-wrap">
+        <button class="code-copy" aria-label="Copy code">copy</button>
+        <pre class="code-block" tabindex="0"><code><span class="c-comment">/* Stack pattern — zero dynamic allocation, compile-time algorithm
+   Must wrap in #ifdef when specific algorithms may be disabled.   */</span>
+<span class="c-pp">#include</span> <span class="c-str">&lt;oqs/oqs.h&gt;</span>
+
+<span class="c-pp">#ifdef</span> <span class="c-const">OQS_ENABLE_KEM_ml_kem_768</span>
+
+<span class="c-type">uint8_t</span> pk[<span class="c-const">OQS_KEM_ml_kem_768_length_public_key</span>];
+<span class="c-type">uint8_t</span> sk[<span class="c-const">OQS_KEM_ml_kem_768_length_secret_key</span>];
+<span class="c-type">uint8_t</span> ct[<span class="c-const">OQS_KEM_ml_kem_768_length_ciphertext</span>];
+<span class="c-type">uint8_t</span> ss_e[<span class="c-const">OQS_KEM_ml_kem_768_length_shared_secret</span>];
+<span class="c-type">uint8_t</span> ss_d[<span class="c-const">OQS_KEM_ml_kem_768_length_shared_secret</span>];
+
+<span class="c-fn">OQS_KEM_ml_kem_768_keypair</span>(pk, sk);
+<span class="c-fn">OQS_KEM_ml_kem_768_encaps</span>(ct, ss_e, pk);
+<span class="c-fn">OQS_KEM_ml_kem_768_decaps</span>(ss_d, ct, sk);
+
+<span class="c-comment">/* Zeroize secret material on stack before returning */</span>
+<span class="c-fn">OQS_MEM_cleanse</span>(sk,   <span class="c-const">OQS_KEM_ml_kem_768_length_secret_key</span>);
+<span class="c-fn">OQS_MEM_cleanse</span>(ss_e, <span class="c-const">OQS_KEM_ml_kem_768_length_shared_secret</span>);
+<span class="c-fn">OQS_MEM_cleanse</span>(ss_d, <span class="c-const">OQS_KEM_ml_kem_768_length_shared_secret</span>);
+
+<span class="c-pp">#endif</span></code></pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="api-structs" role="tabpanel">
+      <div class="code-wrap">
+        <button class="code-copy" aria-label="Copy code">copy</button>
+        <pre class="code-block" tabindex="0"><code><span class="c-comment">/* Core types exposed in &lt;oqs/kem.h&gt; and &lt;oqs/sig.h&gt; */</span>
+
+<span class="c-kw">typedef struct</span> <span class="c-type">OQS_KEM</span> {
+    <span class="c-kw">const char</span> *method_name;         <span class="c-comment">/* e.g. "ML-KEM-768"      */</span>
+    <span class="c-kw">const char</span> *alg_version;         <span class="c-comment">/* interoperability tag   */</span>
+    <span class="c-type">uint8_t</span>     claimed_nist_level;  <span class="c-comment">/* 1–5                   */</span>
+    <span class="c-type">bool</span>        ind_cca;             <span class="c-comment">/* TRUE ⟹ IND-CCA2       */</span>
+    <span class="c-type">size_t</span>      length_public_key;
+    <span class="c-type">size_t</span>      length_secret_key;
+    <span class="c-type">size_t</span>      length_ciphertext;
+    <span class="c-type">size_t</span>      length_shared_secret;
+    <span class="c-type">OQS_STATUS</span> (*keypair)   (<span class="c-type">uint8_t</span> *pk, <span class="c-type">uint8_t</span> *sk);
+    <span class="c-type">OQS_STATUS</span> (*encaps)    (<span class="c-type">uint8_t</span> *ct, <span class="c-type">uint8_t</span> *ss, <span class="c-kw">const</span> <span class="c-type">uint8_t</span> *pk);
+    <span class="c-type">OQS_STATUS</span> (*decaps)    (<span class="c-type">uint8_t</span> *ss, <span class="c-kw">const</span> <span class="c-type">uint8_t</span> *ct, <span class="c-kw">const</span> <span class="c-type">uint8_t</span> *sk);
+    <span class="c-type">OQS_STATUS</span> (*keypair_derand)(<span class="c-type">uint8_t</span> *pk, <span class="c-type">uint8_t</span> *sk, <span class="c-kw">const</span> <span class="c-type">uint8_t</span> *seed);
+} <span class="c-type">OQS_KEM</span>;
+
+<span class="c-kw">typedef enum</span> {
+    <span class="c-const">OQS_SUCCESS</span>                    =  <span class="c-str">0</span>,
+    <span class="c-const">OQS_ERROR</span>                      = <span class="c-str">-1</span>,
+    <span class="c-const">OQS_EXTERNAL_LIB_ERROR_OPENSSL</span> = <span class="c-str">50</span>,
+} <span class="c-type">OQS_STATUS</span>;
+
+<span class="c-comment">/* Memory: always use these for secret data */</span>
+<span class="c-type">void</span>  <span class="c-fn">OQS_MEM_cleanse</span>     (<span class="c-type">void</span> *ptr, <span class="c-type">size_t</span> len);      <span class="c-comment">/* zero in-place          */</span>
+<span class="c-type">void</span>  <span class="c-fn">OQS_MEM_secure_free</span> (<span class="c-type">void</span> *ptr, <span class="c-type">size_t</span> len);      <span class="c-comment">/* zero then free         */</span>
+<span class="c-type">void</span>  <span class="c-fn">OQS_MEM_insecure_free</span>(<span class="c-type">void</span> *ptr);               <span class="c-comment">/* free non-secret data   */</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BUILD / QUICKSTART ══ -->
+<section class="section section-alt" id="quickstart">
+  <div class="container">
+    <div class="section-eyebrow reveal">Getting Started</div>
+    <h2 class="section-title reveal">Build &amp; Install</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">Pick your platform. All commands assume a clean checkout of this repository.</p>
+
+    <div class="qs-os-tabs reveal" role="tablist" aria-label="Operating system">
+      <button class="qs-os-btn active" role="tab" aria-selected="true" data-target="qs-linux">Linux (Ubuntu)</button>
+      <button class="qs-os-btn" role="tab" aria-selected="false" data-target="qs-windows">Windows (VS 2022)</button>
+      <button class="qs-os-btn" role="tab" aria-selected="false" data-target="qs-macos">macOS (Homebrew)</button>
+      <button class="qs-os-btn" role="tab" aria-selected="false" data-target="qs-cmake">CMake Options</button>
+    </div>
+
+    <!-- Linux -->
+    <div class="tab-panel active reveal" id="qs-linux" role="tabpanel">
+      <div class="qs-step">
+        <div class="qs-step-num">1</div>
+        <div class="qs-step-body">
+          <h4>Install dependencies</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code><span class="sh-comment"># Ubuntu 22.04 / 24.04</span>
+sudo apt install cmake ninja-build gcc libssl-dev \
+                 python3-pytest python3-pytest-xdist \
+                 unzip xsltproc doxygen graphviz python3-yaml valgrind</code></pre></div>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">2</div>
+        <div class="qs-step-body">
+          <h4>Configure &amp; build</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code>cd liboqs
+mkdir build && cd build
+cmake -GNinja ..
+ninja</code></pre></div>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">3</div>
+        <div class="qs-step-body">
+          <h4>Test &amp; install</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code><span class="sh-comment"># Run full test suite</span>
+ninja run_tests
+
+<span class="sh-comment"># Install to /usr/local</span>
+sudo ninja install
+
+<span class="sh-comment"># Generate HTML API docs</span>
+ninja gen_docs && xdg-open docs/html/index.html</code></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Windows -->
+    <div class="tab-panel" id="qs-windows" role="tabpanel">
+      <div class="qs-step">
+        <div class="qs-step-num">1</div>
+        <div class="qs-step-body">
+          <h4>Install prerequisites (run in PowerShell as Admin)</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code><span class="sh-comment"># Visual Studio 2022 Build Tools + CMake + Git + OpenSSL</span>
+winget install Microsoft.VisualStudio.2022.Community
+winget install Kitware.CMake
+winget install Git.Git
+winget install ShiningLight.OpenSSL</code></pre></div>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">2</div>
+        <div class="qs-step-body">
+          <h4>Build (Developer Command Prompt for VS 2022)</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code>cd C:\Users\tashe\Desktop\liboqs-main\liboqs
+mkdir build && cd build
+
+cmake <span class="sh-flag">-DBUILD_SHARED_LIBS=ON</span> ^
+      <span class="sh-flag">-DCMAKE_INSTALL_PREFIX=</span><span class="sh-val">C:\oqs</span> ^
+      <span class="sh-flag">-DCMAKE_BUILD_TYPE=</span><span class="sh-val">Release</span> ^
+      -S .. -B .
+
+cmake --build . --config Release
+cmake --install .</code></pre></div>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">3</div>
+        <div class="qs-step-body">
+          <h4>Run tests</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code>ctest -C Release --output-on-failure</code></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- macOS -->
+    <div class="tab-panel" id="qs-macos" role="tabpanel">
+      <div class="qs-step">
+        <div class="qs-step-num">1</div>
+        <div class="qs-step-body">
+          <h4>Install dependencies</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code>brew install cmake ninja openssl@3 doxygen graphviz astyle
+pip3 install pytest pytest-xdist pyyaml</code></pre></div>
+        </div>
+      </div>
+      <div class="qs-step">
+        <div class="qs-step-num">2</div>
+        <div class="qs-step-body">
+          <h4>Configure &amp; build</h4>
+          <div class="code-wrap"><button class="code-copy">copy</button>
+          <pre class="code-block"><code>cd liboqs && mkdir build && cd build
+cmake -GNinja \
+  -DOPENSSL_ROOT_DIR=$(brew --prefix openssl@3) ..
+ninja && ninja run_tests</code></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CMake options -->
+    <div class="tab-panel" id="qs-cmake" role="tabpanel">
+      <div class="code-wrap"><button class="code-copy">copy</button>
+      <pre class="code-block"><code><span class="sh-comment"># ── Algorithm selection ──────────────────────────────────────</span>
+<span class="sh-comment"># Build only FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA)</span>
+cmake -GNinja <span class="sh-flag">-DOQS_ALGS_ENABLED=</span><span class="sh-val">STD</span> ..
+
+<span class="sh-comment"># Exclude a specific family to reduce binary size</span>
+cmake -GNinja <span class="sh-flag">-DOQS_ENABLE_KEM_BIKE=</span><span class="sh-val">OFF</span> ..
+
+<span class="sh-comment"># Enable NTRU-Prime (off by default — interop testing only)</span>
+cmake -GNinja <span class="sh-flag">-DOQS_ENABLE_KEM_NTRUPRIME=</span><span class="sh-val">ON</span> ..
+
+<span class="sh-comment"># ── Library type ─────────────────────────────────────────────</span>
+<span class="sh-comment"># Build shared (.so / .dll) instead of static (.a)</span>
+cmake -GNinja <span class="sh-flag">-DBUILD_SHARED_LIBS=</span><span class="sh-val">ON</span> ..
+
+<span class="sh-comment"># ── Linking in your project (CMakeLists.txt) ─────────────────</span>
+find_package(liboqs REQUIRED)
+target_link_libraries(myapp PRIVATE OQS::oqs)</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECURITY ══ -->
+<section class="section section-dark" id="security">
+  <div class="container">
+    <div class="section-eyebrow reveal">Security Model</div>
+    <h2 class="section-title reveal">Security Considerations</h2>
+    <div class="divider reveal"></div>
+    <p class="section-lead reveal">Understand the trust model, deployment guidance, and operational constraints before integrating liboqs into a production system.</p>
+
+    <div class="security-grid">
+      <div class="sec-card sec-warn reveal reveal-delay-1">
+        <span class="sec-card-icon">⚠</span>
+        <h3>Research &amp; Prototyping Status</h3>
+        <p>liboqs has not received the level of security auditing required for production deployments protecting sensitive data. Until auditing is complete, the NIST-recommended strategy is <strong>hybrid cryptography</strong> — pairing a PQC primitive (e.g. ML-KEM) with a classical one (e.g. X25519) so that security cannot be worse than the classical scheme alone.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-2">
+        <span class="sec-card-icon">⏱</span>
+        <h3>Constant-Time Claims</h3>
+        <p>Each algorithm variant's documentation explicitly states: (a) whether no-branching-on-secrets is claimed, and (b) whether it has been verified via Valgrind's <code>VALGRIND_MAKE_MEM_UNDEFINED</code>. Always consult the per-variant table in <code>docs/algorithms/</code> before deploying in a setting where side-channel attacks are a concern.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-3">
+        <span class="sec-card-icon">🔐</span>
+        <h3>Secret Material Handling</h3>
+        <p>Always free secret keys with <code>OQS_MEM_secure_free(sk, sk_len)</code> — this zeroes memory before releasing it, protecting against heap-inspection attacks. For stack-allocated buffers call <code>OQS_MEM_cleanse()</code> before returning. Never use bare <code>free()</code> on secret data.</p>
+      </div>
+      <div class="sec-card reveal reveal-delay-4">
+        <span class="sec-card-icon">🌳</span>
+        <h3>Stateful Signature Hazard</h3>
+        <p>XMSS and LMS are stateful one-time signature schemes. Re-using a leaf key is a catastrophic failure — it unconditionally breaks unforgeability. The OQS stateful API provides state-persistence helpers, but correct state management across restarts, failures, and forks is the application's sole responsibility.</p>
+      </div>
+    </div>
+
+    <h3 class="section-title reveal" style="font-size:1.2rem;margin-bottom:20px;">Threat Model Summary</h3>
+    <div class="table-wrap reveal">
+      <table class="threat-table" aria-label="Threat model summary">
+        <thead><tr><th>Threat</th><th>Classical schemes</th><th>liboqs PQC schemes</th><th>Hybrid</th></tr></thead>
+        <tbody>
+          <tr><td>Classical adversary (today)</td><td>Secure</td><td>Secure</td><td>Secure</td></tr>
+          <tr><td>Large-scale quantum adversary</td><td style="color:var(--red)">Broken (RSA/ECC)</td><td>Believed secure</td><td>Secure</td></tr>
+          <tr><td>Implementation side-channel</td><td>Varies</td><td>Variant-dependent (see docs)</td><td>Varies</td></tr>
+          <tr><td>Supply-chain / code audit</td><td>Mature</td><td style="color:var(--yellow)">Limited — research grade</td><td>Varies</td></tr>
+          <tr><td>Algorithm break (future math)</td><td>Low probability</td><td style="color:var(--yellow)">Unknown — new algorithms</td><td>Protected by classical leg</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="vuln-link reveal">
+      To report a vulnerability follow the
+      <a href="https://github.com/open-quantum-safe/liboqs/blob/main/SECURITY.md" target="_blank" rel="noopener">coordinated disclosure policy in SECURITY.md</a>.
+    </p>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a href="#" class="nav-logo" style="margin-bottom:4px;">
+          <div class="logo-hex" aria-hidden="true">OQS</div>
+          <span>liboqs</span>
+        </a>
+        <p>Open-source C library for post-quantum cryptographic algorithms. Part of the Open Quantum Safe project under the Linux Foundation.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://openquantumsafe.org" target="_blank" rel="noopener">openquantumsafe.org</a></li>
+          <li><a href="https://github.com/open-quantum-safe/liboqs" target="_blank" rel="noopener">GitHub Repository</a></li>
+          <li><a href="https://github.com/open-quantum-safe/liboqs/releases" target="_blank" rel="noopener">Releases</a></li>
+          <li><a href="https://github.com/open-quantum-safe/liboqs/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Ecosystem</h4>
+        <ul>
+          <li><a href="https://github.com/open-quantum-safe/oqs-provider" target="_blank" rel="noopener">oqs-provider (OpenSSL 3)</a></li>
+          <li><a href="https://github.com/open-quantum-safe/liboqs-python" target="_blank" rel="noopener">Python bindings</a></li>
+          <li><a href="https://github.com/open-quantum-safe/liboqs-go" target="_blank" rel="noopener">Go bindings</a></li>
+          <li><a href="https://github.com/open-quantum-safe/oqs-demos" target="_blank" rel="noopener">PQ Demos (TLS, nginx)</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Standards</h4>
+        <ul>
+          <li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener">FIPS 203 — ML-KEM</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener">FIPS 204 — ML-DSA</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener">FIPS 205 — SLH-DSA</a></li>
+          <li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST PQC Project</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© Open Quantum Safe · MIT License · Supported by the Linux Foundation &amp; PQCA</p>
+      <div class="footer-badges">
+        <span class="footer-badge">MIT</span>
+        <span class="footer-badge">FIPS 203</span>
+        <span class="footer-badge">FIPS 204</span>
+        <span class="footer-badge">FIPS 205</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
